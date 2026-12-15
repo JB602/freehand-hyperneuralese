@@ -1,0 +1,5 @@
+#!/bin/bash
+set -eu
+export HN_SCOPE=freehand-hyperneuralese
+root="$HOME/.local/share/freehand-hyperneuralese"
+exec "$root/venv/bin/python" -IB "$root/local.py" "$@"

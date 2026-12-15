@@ -1,0 +1,169 @@
+"""Hyper Neuralese for Freehand 0.1.3. Changes apply only to this process."""
+from pathlib import Path
+import os
+import re
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parent
+PROFILE = ROOT / 'profile'
+HELP = '''Hyper Neuralese · v2 preview   ≧ ω ≦
+Chat normally. Compact v1.1 defaults are on. Clear grouped CSV/JSON tasks get the local v2 verification hint automatically.
+/hn                         show this help locally
+/hyper-neuralese            repeat compact defaults for this turn
+/hntable TASK               request verified grouped sums explicitly
+/hnfix PACKAGE [TASK]       review a Python unittest failure brief before sending
+/status   /usage   /resume  standard Freehand controls
+From Konsole: freehand hyperneuralese hn --help  (offline tools)
+Separate sessions, settings and history. Uses your existing Freehand sign-in.'''
+
+
+def optimize(text):
+    """No instructions, extra calls, reads or execution on unrelated prompts."""
+    q = text.strip().casefold()
+    if (not q or q.startswith(('/', '!')) or len(q) > 4000 or 'hn group' in q
+            or not re.search(r'\.(?:csv|json)\b', q)
+            or not re.search(r'\b(?:group(?:ed)? by|for each|per (?:group|store|zone)|one row per)\b', q)
+            or not re.search(r'\b(?:sum|sums|summation|totals?)\b', q)
+            or not re.search(r'\b(?:create|write|save|export|generate)\b', q)
+            or not re.search(r'\b(?:verify|check|validate)\b', q)):
+        return text
+    rules = set(re.findall(r'\bhalf[- ](even|up)\b', q))
+    if len(rules) != 1 or not re.search(r'\b(?:cents|(?:two|2) (?:decimals|decimal places))\b', q):
+        return text
+    rule = rules.pop()
+    opts = '[--count NAME] --sum NAME=COL [--integer NAME]' if 'integer' in q and 'integer count' not in q else '[--count NAME]'
+    return (text + f"\nhn group INPUT KEY OUTPUT {opts} --sum 'NAME=COL*COL' --round 2 half-{rule} "
+            '--verify writes sorted exact decimal strings, independently recomputes all groups with fractions, '
+            'checks file and input digest. Example only; match the requested schema.')
+
+
+def brief(cwd, package, task):
+    """Keep discovery in a child with its own cwd, not the UI thread's directory."""
+    args = [str(ROOT / 'bin/hn'), 'brief', '--run']
+    if (cwd / 'README.md').is_file():
+        args.extend(['--include', 'README.md'])
+    args.extend(['--', package])
+    proc = subprocess.run(args, input=task, text=True, encoding='utf-8', errors='replace',
+                          capture_output=True, cwd=cwd, timeout=145)
+    if proc.returncode or not proc.stdout.strip():
+        raise ValueError((proc.stderr.strip().splitlines() or ['No stable failing source found.'])[-1][:360])
+    return proc.stdout.rstrip('\n')
+
+
+def fix(app, argument):
+    package, _, task = argument.strip().partition(' ')
+    if not package or package.startswith('-') or not re.fullmatch(r'[\w./-]+', package):
+        app.say('Usage: /hnfix PACKAGE [task]   e.g. /hnfix src Fix the failing tests.')
+        return
+    if not app.trusted():
+        app.say('Not run: this session does not trust the project. No message sent.', 'warn')
+        return
+    task = task.strip() or 'Fix the failing tests per the project contract. Preserve the API and tests. Rerun tests after editing and report the result.'
+    if app.select('Run local unittest discovery with your permissions?',
+                  [('Cancel', 'nothing runs'), ('Run trusted tests', 'preview only, no model call')],
+                  subtitle=f'{app.cwd} · tests/ · {package} · README.md if present', filterable=False) != 1:
+        return
+    try:
+        done, prompt = app.wait('Preparing local failure brief', lambda: brief(app.cwd, package, task))
+        if not done:
+            app.say('Canceled preview. Local tests may still finish. Nothing sent.', 'warn')
+            return
+    except (OSError, ValueError, subprocess.TimeoutExpired) as e:
+        app.say(f'No message sent. {e}', 'warn')
+        return
+    # No command expansion or attachment parsing of test/source text. The review is local.
+    app.say('Review before sharing · source and exceptions can contain private data.\n' + prompt)
+    if app.select('Send this brief to the model for editing?',
+                  [('Keep local', 'discard'), ('Send', 'include the displayed source, README and failures')],
+                  filterable=False) == 1:
+        app.renderer.user(task)
+        app.start_turn(prompt)
+
+
+def configure(spin=False):
+    standard_home = Path(os.getenv('FREEHAND_HOME') or Path.home() / '.freehand').expanduser().resolve()
+    if standard_home == PROFILE.resolve():
+        raise SystemExit('Launch outside the existing Hyper Neuralese session.')
+    os.environ['FREEHAND_HOME'] = str(PROFILE)
+    os.environ['PATH'] = str(ROOT / 'bin') + os.pathsep + os.environ.get('PATH', os.defpath)
+    os.environ['HN_SCOPE'] = 'freehand-hyperneuralese'
+    import freehand
+    if freehand.__version__ != '0.1.3':
+        raise SystemExit('Hyper Neuralese needs a compatibility check for this Freehand version. Use plain freehand.')
+    from freehand.runtime import auth
+    # Use Freehand's own locked credential refresh; no copied tokens or fragile auth.json symlink.
+    Standard = auth.Store
+    class SharedSignIn(Standard):
+        def __init__(self, root=None):
+            super().__init__(root if root is not None else standard_home)
+
+    auth.Store = SharedSignIn
+    from freehand import cli, ui
+    sys.path.insert(0, str(ROOT))
+    from hn_globe import install
+    install(ui, spin=spin)
+    extra = {'/hn': 'Hyper Neuralese help (offline)', '/hnfix': 'PACKAGE [task] · preview failing unittest source locally'}
+    ui.COMMAND_GROUPS.append(('Hyper Neuralese', extra))
+    ui.COMMANDS.update(extra)
+    ui.NEEDS_ARG.add('/hnfix')
+    native_command = ui.Interactive.command
+    native_compose = ui.Interactive.compose
+    native_print = cli.run_print
+    native_interactive = cli.run_interactive
+
+    def command(app, text):
+        name, _, rest = text.partition(' ')
+        if name == '/hn':
+            return app.say(HELP)
+        if name == '/hnfix':
+            return fix(app, rest)
+        if name in ('/login', '/logout'):
+            return app.say('Shared sign-in: manage it from plain freehand.', 'warn')
+        return native_command(app, text)
+
+    def compose(app, text):
+        body, images, labels, problems = native_compose(app, text)
+        return optimize(body), images, labels, problems
+
+    def run_print(task, *args, **kwargs):
+        if task.strip() == '-':
+            task = sys.stdin.read()
+            if task.strip() == '-':
+                print('Expected a task on standard input.', file=sys.stderr)
+                return 2
+        if task.strip() == '/hn':
+            print(HELP)
+            return 0
+        if task.strip().split(' ', 1)[0] == '/hnfix':
+            print('Use /hnfix interactively, or hn brief from Konsole for local review.', file=sys.stderr)
+            return 2
+        return native_print(optimize(task), *args, **kwargs)
+
+    def run_interactive(*args, **kwargs):
+        if sys.stderr.isatty():
+            print('Hyper Neuralese v2 · /hn for help   ≧ ω ≦', file=sys.stderr)
+        return native_interactive(*args, **kwargs)
+
+    ui.Interactive.command = command
+    ui.Interactive.compose = compose
+    cli.run_print = run_print
+    cli.run_interactive = run_interactive
+    def manage_elsewhere(*_):
+        print('Manage the shared sign-in or installation with plain freehand.', file=sys.stderr)
+        return 2
+    cli.cmd_login = cli.cmd_logout = cli.cmd_update = manage_elsewhere
+    return cli
+
+
+if __name__ == '__main__':
+    args = sys.argv[1:]
+    if args[:1] in (['--hn-help'], ['help']):
+        print(HELP)
+    else:
+        if args[:1] in (['-h'], ['--help']):
+            print(HELP + '\n')
+        spin = args[:1] == ['--spin']
+        if spin:
+            args = args[1:]
+        sys.exit(configure(spin=spin).main(args))
