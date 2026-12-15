@@ -4,7 +4,7 @@
 
 **`freehand hyperneuralese`** opens Freehand with a rotating dot-art globe, compact startup instructions and local tools for tables and Python repairs. **`freehand`** still opens ordinary Freehand.
 
-[Install](#install) · [Commands](#commands) · [Uninstall](#uninstall) · [♥ Sponsor the project](https://github.com/sponsors/TheAbsoluteInterface)
+[Interactive website](https://theabsoluteinterface.github.io/freehand-hyperneuralese/) · [Install](#install) · [Commands](#commands) · [Uninstall](#uninstall) · [♥ Sponsor the project](https://github.com/sponsors/TheAbsoluteInterface)
 
 In small [upstream Freehand trials](#what-was-measured), the local workflows used **36.6% fewer total tokens on grouped tables** and **27.1% fewer on Python repairs** than the v1.1 command. Results vary. The animation runs locally, without a model call.
 
