@@ -32,13 +32,38 @@ First time using Freehand? Run `hyperhand login` once. It runs the bundled Freeh
 
 ### Upgrade an existing install
 
-From your original checkout, run:
+Close **all Hyperhand instances** first, including sessions in other terminals, background web/ACP processes and local tools. Run the upgrade from a normal terminal, **not from inside Hyperhand**. From your checkout:
 
 ```bash
 git pull --ff-only && python3 install.py --upgrade
 ```
 
-Open a new terminal and run `hyperhand`. The upgrade keeps your profile, sessions, icon and environment. The previous `freehand-hyperneuralese` executable still works. If the short name is already taken, the installer stops rather than overwriting it.
+The installer stages the maintainer-approved **Freehand 0.1.5 and matching Hyperhand adapter**, verifies them, then switches the active software pair. It requires internet when preparing a new environment. It does not fetch upstream code itself or install arbitrary newer Freehand releases. Your profile, sessions, settings, project trust, custom profile instructions and icon stay in place; ordinary Freehand and its sign-in store are not upgraded or replaced.
+
+Verify the result, then start Hyperhand:
+
+```bash
+hyperhand --version              # expected: freehand 0.1.5
+python3 install.py --status      # active software, fallback and snapshot locations
+hyperhand
+```
+
+A repeated upgrade of the same software is a verified no-op. The previous `freehand-hyperneuralese` command still works. Modified launchers and name conflicts are refused instead of overwritten. Do not update the private environment with pip or use ordinary `freehand update` to update Hyperhand: dependency and adapter changes must stay coordinated.
+
+#### Recovery and downgrade limits
+
+A successful upgrade retains **one previous software pair** and a private pre-upgrade profile/icon snapshot under `~/.local/share/freehand-hyperneuralese/recovery/`. The next successful software upgrade replaces that fallback and snapshot; copy any backup you want to retain elsewhere. Preparation failures leave the active software unchanged. Activation errors restore the previous bootstrap files; a partially prepared, inactive environment can be retried.
+
+**Software rollback is not data rollback.** Freehand controls session/settings formats. The installer does not migrate or restore them. Synthetic 0.1.3 sessions are tested loading and saving with 0.1.5, including a limited reverse-load check, but that does not guarantee older Freehand can read all newer data.
+
+If you need to revert, close all instances, make a separate backup of the **current** profile, inspect `--status`, and explicitly acknowledge the risk:
+
+```bash
+python3 install.py --rollback --acknowledge-data-risk
+hyperhand --version
+```
+
+This switches software only; it never restores the snapshot or deletes newer session work. An older fallback can also lack security fixes present in the newer release. Do not resume sessions that the fallback version cannot safely read. If data restoration is necessary, first preserve newer work, then restore only the required files from the snapshot manually. A fresh install has no fallback. To reapply this checkout's approved pair after rollback, run `--upgrade` again. See [testing and implementation details](tests/README.md).
 
 **Try the animation without signing in:**
 
@@ -80,7 +105,7 @@ This checks the saved file against a separate rational recomputation. Use `hyper
 
 ## How it fits into your system
 
-- [Installer](install.py): creates `~/.local/share/freehand-hyperneuralese/` with a private virtual environment pinned to [Freehand 0.1.3](https://pypi.org/project/freehand-ai/0.1.3/). `~/.local/bin/hyperhand` links to `~/.local/bin/freehand-hyperneuralese`. Requires internet to install. No system Python packages or original Freehand files are replaced.
+- [Installer](install.py): creates `~/.local/share/freehand-hyperneuralese/` with versioned private software environments pinned to [Freehand 0.1.5](https://pypi.org/project/freehand-ai/0.1.5/). `~/.local/bin/hyperhand` links to `~/.local/bin/freehand-hyperneuralese`. The launcher uses Python 3.10+ on your `PATH` for its standard-library dispatcher; each release has its own venv. Requires internet to install. No system Python packages or original Freehand files are replaced.
 - [Bash PATH setup](resources/konsole.bash): if `~/.local/bin` isn't on `PATH`, the installer backs up an existing `.bashrc` and adds a marked source line. This only adds the directory to `PATH`; it never wraps `freehand`. Scripts and other shells can use the executable directly.
 - [Adapter](adapter/launch.py): patches only the child process. The `profile/` directory holds separate history, settings and project trust. Freehand's own sign-in store (`$FREEHAND_HOME` or `~/.freehand`) handles normal credential refresh. No credentials are bundled. Use `hyperhand login` or `hyperhand logout` to manage the shared account.
 - **Trusted projects only:** tests run with your user permissions, not in a sandbox. `/hnfix` requires confirmation to run and again to share. Check the preview for private material. The local engine can save evidence under `~/.hn-evidence`; `hyperhand hn clear` clears the current workspace and scope.
@@ -95,11 +120,11 @@ From this checkout:
 python3 install.py --uninstall
 ```
 
-Open a new tab. This removes the managed launchers, environment and any managed Bash hook. The profile, icon selection and any original Bash backup are kept in `~/.local/share/freehand-hyperneuralese.saved/`. Move an older `.saved` directory aside first. Other Bash edits, ordinary Freehand and any local engine evidence are left alone.
+Open a new tab. This removes the managed launchers, environment and any managed Bash hook. The profile, icon selection, recovery snapshots and any original Bash backup are kept in `~/.local/share/freehand-hyperneuralese.saved/`. Move an older `.saved` directory aside first. Other Bash edits, ordinary Freehand and any local engine evidence are left alone.
 
 ## What was measured
 
-These are separate results from [Hyper Neuralese](https://github.com/TheAbsoluteInterface/hyper-neuralese/tree/757906d), **not** fresh measurements of this wrapper. Percentages don't stack or predict plan usage.
+These are separate results from [Hyper Neuralese](https://github.com/TheAbsoluteInterface/hyper-neuralese/tree/757906d), **not** fresh measurements of this wrapper or its Freehand 0.1.5 integration. Percentages don't stack or predict plan usage.
 
 | Experiment | Compared with | Total tokens | Change |
 |---|---|---:|---:|
@@ -111,6 +136,6 @@ The repair workflow used **18.1% more output tokens** and took **8.5% longer**. 
 
 ## Development
 
-Run `bash tests/install.sh` as a normal user. It installs dependencies in a temporary home, checks standalone launching, upgrades and Bash restoration, exercises a table calculation and a repair fixture, and runs the offline test suite. It needs no account. Regenerate the preview with `python3 assets/render.py` (optional Pillow dependency).
+Use the [isolated Docker test setup](tests/README.md) to protect an active installation. It checks fresh installation, actual 0.1.3 → 0.1.5 upgrades, failure recovery, persistence and software rollback, plus the offline engine/adapter suite. CI runs Python 3.10, 3.12 and 3.14. No provider account is required. Documentation and version declarations must be updated with each approved Freehand release. Regenerate the preview with `python3 assets/render.py` (optional Pillow dependency).
 
 The `hn/` engine, benchmark fixtures and engine tests come from [Hyper Neuralese 757906d](https://github.com/TheAbsoluteInterface/hyper-neuralese/commit/757906d). [MIT license](LICENSE). Freehand is installed separately from PyPI and retains its own license.

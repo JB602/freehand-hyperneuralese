@@ -1,0 +1,86 @@
+# Isolated installation and upgrade tests
+
+## Docker (recommended on a workstation with an active Hyperhand installation)
+
+From a full clone of this repository:
+
+```bash
+docker compose -f tests/compose.yaml run --build --rm tests \
+  bash -c 'bash tests/install.sh && bash tests/upgrade.sh'
+```
+
+The image defaults to Python 3.12. To test another supported interpreter:
+
+```bash
+TEST_PYTHON_VERSION=3.10 docker compose -f tests/compose.yaml run --build --rm tests \
+  bash -c 'bash tests/install.sh && bash tests/upgrade.sh'
+```
+
+Repeat with `3.14` for the CI matrix. The container runs as a non-root user, mounts
+only the checkout read-only, drops Linux capabilities and has its own home.
+No host home, installed Hyperhand, SSH agent, Docker socket or credentials are
+mounted or passed through. Package installation requires network access; tests
+require no provider account or paid model requests. Never add a real home or
+credential mount to this setup.
+
+Each shell test uses another temporary home (including a space in its name).
+`tests/upgrade.sh` reads the exact legacy installer and software from commit
+`1f371db16d8e3121c5c0d12dfd794266dbae1af9` with `git archive`; it never fetches or
+changes the checkout. A shallow clone must acquire that history **before** running
+the read-only container; CI uses `fetch-depth: 0`.
+
+The container is removed when the command exits. Compose's named test image and
+network may remain for reuse. Do not use global Docker pruning on a shared laptop;
+remove only resources belonging to `hyperhand-contribution-tests` if desired.
+
+## CI / disposable Linux account
+
+With Python 3.10+, venv, pip, Git and Bash, as a normal user:
+
+```bash
+bash tests/install.sh
+bash tests/upgrade.sh
+```
+
+The tests install only under temporary homes. Docker is an additional isolation
+boundary, not required in CI. Do not run the installer itself against your real
+home as part of acceptance testing.
+
+## Coverage and limits
+
+- Fresh install, name conflicts, direct launcher, shared-login command routing,
+  print-mode help, local tools, Night animation, custom icons and uninstall.
+- Exact legacy installation with Freehand 0.1.3 → approved Freehand 0.1.5 plus
+  matching adapter; repeat upgrade, retained profile/icon, software fallback and
+  preservation of newer work during acknowledged software rollback.
+- Synthetic sessions created using Freehand's session and runtime APIs, loaded and
+  saved using 0.1.5, then loaded again using 0.1.3. These exercise persistence APIs,
+  **not** a guarantee for every session type, provider or future format migration.
+- Unit failures for package installation, atomic write and activation, plus
+  maintenance refusal for a legacy process and a managed runtime lock. A runner
+  probe verifies that the shared lock survives `exec`.
+- Adapter tests exercise rendering, routing, local review and sanitization.
+
+Real-provider sign-in, a real interactive terminal interrupt/resume cycle, all
+possible session formats, and crash/power-loss recovery are not established by
+these tests. Existing filesystem data and external edits need their own backups.
+
+## Upgrade implementation notes
+
+`adapter/compatibility.py` declares the approved Freehand version. Software is
+prepared at its final `releases/<fingerprint>/` location because venv console
+scripts contain absolute shebangs; a prepared venv must not be renamed.
+A single atomic `.release-state.json` replacement activates the software pair.
+The profile, custom profile instructions and icon live outside releases.
+
+The stable runner holds a shared `.run.lock` across `exec`. Maintenance needs an
+exclusive lock and also checks same-user `/proc` entries for legacy processes,
+which predate the locking protocol. All legacy instances must be closed; a legacy
+launcher started concurrently cannot be made to participate retroactively.
+
+Upgrades snapshot the profile and icon under private `recovery/before-upgrade-*/`
+without following profile symlinks. No schema migration is performed by the
+installer. A later successful upgrade prunes retired managed releases and keeps
+one fallback and one pre-upgrade snapshot. Rollback swaps software pointers only
+and requires an explicit acknowledgement of persistence risk. Snapshot restoration
+is deliberately manual so newer work is never silently overwritten.
