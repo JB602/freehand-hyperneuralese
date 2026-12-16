@@ -67,6 +67,8 @@ hyperhand --version
 
 This switches software only; it never restores the snapshot or deletes newer session work. An older fallback can also lack security fixes present in the newer release. Do not resume sessions that the fallback version cannot safely read. If data restoration is necessary, first preserve newer work, then restore only the required files from the snapshot manually. A fresh install has no fallback. To reapply this checkout's approved pair after rollback, run `--upgrade` again. See [testing and implementation details](tests/README.md).
 
+## Animation preview
+
 **Try the animation without signing in:**
 
 ```bash
