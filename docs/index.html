@@ -152,7 +152,8 @@
           <h2>One word: hyperhand.</h2>
           <p>
             Run these commands in Bash on Linux with Git, Python 3.10+, venv and pip. No sudo. The
-            installer adds a standalone command and a private Freehand 0.1.5 environment. No shell alias required.
+            installer adds a standalone command and a private environment for the maintainer-approved Freehand release.
+            No shell alias required.
           </p>
           <a
             class="textlink"
@@ -198,9 +199,13 @@ python3 install.py</code></pre>
               <pre><code>git pull --ff-only &amp;&amp; python3 install.py --upgrade</code></pre>
             </section>
             <small>
-              The installer verifies Freehand 0.1.5 with its matching adapter before activation, keeping your
-              profile and icon. Check <code>hyperhand --version</code> (expected: freehand 0.1.5), then run
-              <code>hyperhand</code>. The older <code>freehand-hyperneuralese</code> command still works.
+              The installer verifies this checkout's approved Freehand release and matching adapter before activation,
+              keeping your profile and icon. The supported version is declared in
+              <a href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese/blob/main/adapter/compatibility.py">the compatibility configuration</a>.
+              After a successful upgrade, <code>hyperhand --version</code> should match
+              <strong>Target Freehand</strong> reported by <code>python3 install.py --status</code> from the same checkout,
+              not necessarily the newest release on PyPI. Then run <code>hyperhand</code>.
+              The older <code>freehand-hyperneuralese</code> command still works.
               One software fallback and a private profile snapshot are retained; software rollback does not
               restore data or guarantee downgrade compatibility.
               <a href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese#recovery-and-downgrade-limits">Recovery instructions and limitations</a>.

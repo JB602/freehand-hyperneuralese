@@ -50,12 +50,13 @@ home as part of acceptance testing.
 
 - Fresh install, name conflicts, direct launcher, shared-login command routing,
   print-mode help, local tools, Night animation, custom icons and uninstall.
-- Exact legacy installation with Freehand 0.1.3 → approved Freehand 0.1.5 plus
-  matching adapter; repeat upgrade, retained profile/icon, software fallback and
-  preservation of newer work during acknowledged software rollback.
-- Synthetic sessions created using Freehand's session and runtime APIs, loaded and
-  saved using 0.1.5, then loaded again using 0.1.3. These exercise persistence APIs,
-  **not** a guarantee for every session type, provider or future format migration.
+- Exact recorded legacy installation → this checkout's approved Freehand release
+  plus matching adapter; repeat upgrade, retained profile/icon, software fallback
+  and preservation of newer work during acknowledged software rollback.
+- Synthetic sessions created using the legacy Freehand session and runtime APIs,
+  loaded and saved using the approved release, then loaded again using the legacy
+  release. These exercise persistence APIs, **not** a guarantee for every session
+  type, provider or future format migration.
 - Unit failures for package installation, atomic write and activation, plus
   maintenance refusal for a legacy process and a managed runtime lock. A runner
   probe verifies that the shared lock survives `exec`.
@@ -64,6 +65,31 @@ home as part of acceptance testing.
 Real-provider sign-in, a real interactive terminal interrupt/resume cycle, all
 possible session formats, and crash/power-loss recovery are not established by
 these tests. Existing filesystem data and external edits need their own backups.
+
+### Recorded validation
+
+The initial managed-upgrade contribution verified **Freehand 0.1.3 → 0.1.5**.
+Synthetic sessions created with 0.1.3 were loaded and saved with 0.1.5, then loaded
+again with 0.1.3, including newer synthetic work. The 64-test suite and complete
+upgrade integration passed in GitHub CI on Python 3.10, 3.12 and 3.14.
+
+These are historical results for that software pair, not a claim about untested
+releases. Record newly verified version pairs separately rather than silently
+relabeling these results when the approved version changes.
+
+## Approving a new Freehand release
+
+[`adapter/compatibility.py`](../adapter/compatibility.py) is the source of truth for
+the approved version. Installation, adapter checks and `install.py --status` use
+that declaration. README and website instructions explain the stable workflow and
+point to the declaration or runtime output instead of duplicating its value.
+
+A new version still requires maintainer compatibility review, an updated declaration,
+updated version-specific test expectations/fixtures and recorded validation.
+Review the documentation for changed prerequisites, commands, persistence migrations
+or recovery limitations. A routine compatible version bump needs no README or
+website edit; changes to the user contract do. Do not turn the exact pin into an
+unbounded dependency or imply automatic compatibility with future upstream releases.
 
 ## Upgrade implementation notes
 
