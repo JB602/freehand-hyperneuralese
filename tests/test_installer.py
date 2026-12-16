@@ -8,7 +8,7 @@ import sys
 import tempfile
 import time
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, Mock, patch
 
 SOURCE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SOURCE))
@@ -199,3 +199,45 @@ class Installer(unittest.TestCase):
         installer.write_state({'schema': 1, 'active': 'releases/' + 'a' * 24})
         with self.assertRaises(ValueError):
             installer.dispatch.active_release(self.root)
+
+    def scan_process(self, arguments, environment):
+        process = MagicMock()
+        process.name = '123456789'
+        process.stat.return_value.st_uid = installer.os.getuid()
+        command = Mock()
+        environ = Mock()
+        for target, value in ((command, arguments), (environ, environment)):
+            if isinstance(value, Exception):
+                target.read_bytes.side_effect = value
+            else:
+                target.read_bytes.return_value = value
+        process.__truediv__.side_effect = {'cmdline': command, 'environ': environ}.__getitem__
+        procfs = Mock()
+        procfs.iterdir.return_value = [process]
+        with patch.object(installer, 'Path', return_value=procfs):
+            found = installer.legacy_processes()
+        return found, environ
+
+    def test_unrelated_process_with_private_environment_does_not_block(self):
+        found, _ = self.scan_process(b'/usr/bin/runner-worker\0', PermissionError('private process'))
+        self.assertEqual(found, [])
+
+    def test_identified_legacy_process_blocks_even_with_private_environment(self):
+        found, environ = self.scan_process(bytes(str(self.root / 'venv/bin/python'), 'utf-8') + b'\0',
+                                           PermissionError('private process'))
+        self.assertEqual(found, ['123456789'])
+        environ.read_bytes.assert_not_called()
+
+    def test_profile_environment_identifies_process_without_rooted_command(self):
+        found, _ = self.scan_process(b'/usr/bin/python3\0-m\0freehand\0',
+                                    bytes('FREEHAND_HOME=' + str(self.root / 'profile'), 'utf-8') + b'\0')
+        self.assertEqual(found, ['123456789'])
+
+    def test_private_command_still_allows_environment_attribution(self):
+        found, _ = self.scan_process(PermissionError('private command'),
+                                    bytes('FREEHAND_SESSION=' + str(self.root / 'profile/sessions/example'), 'utf-8') + b'\0')
+        self.assertEqual(found, ['123456789'])
+
+    def test_disappearing_process_does_not_block(self):
+        found, _ = self.scan_process(FileNotFoundError('exited'), b'')
+        self.assertEqual(found, [])

@@ -75,8 +75,14 @@ The profile, custom profile instructions and icon live outside releases.
 
 The stable runner holds a shared `.run.lock` across `exec`. Maintenance needs an
 exclusive lock and also checks same-user `/proc` entries for legacy processes,
-which predate the locking protocol. All legacy instances must be closed; a legacy
-launcher started concurrently cannot be made to participate retroactively.
+which predate the locking protocol. This legacy discovery is best-effort: a command
+rooted in this installation or a matching profile environment identifies a process;
+unreadable metadata on an unrelated process is not evidence of Hyperhand activity
+and does not block maintenance. Command attribution still blocks a legacy instance
+when its environment is private. Completely hidden legacy processes cannot be
+identified reliably. All legacy instances must be closed; a legacy launcher started
+concurrently cannot be made to participate retroactively. The shared lock remains
+the primary protection for all new managed invocations.
 
 Upgrades snapshot the profile and icon under private `recovery/before-upgrade-*/`
 without following profile symlinks. No schema migration is performed by the

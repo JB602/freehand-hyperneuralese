@@ -109,7 +109,7 @@ def release_path(name):
 
 
 def legacy_processes():
-    """Legacy launchers do not hold our lock; inspect same-user Linux processes too."""
+    """Best-effort legacy discovery; unreadable metadata alone does not identify Hyperhand."""
     found = []
     prefix = os.fsencode(str(ROOT) + '/')
     profile = os.fsencode(str(ROOT / 'profile'))
@@ -119,17 +119,22 @@ def legacy_processes():
         try:
             if proc.stat().st_uid != os.getuid():
                 continue
-            args = (proc / 'cmdline').read_bytes().split(b'\0')
+            try:
+                args = (proc / 'cmdline').read_bytes().split(b'\0')
+            except PermissionError:
+                args = []
+            if any(arg.startswith(prefix) for arg in args):
+                # Attribution is sufficient: do not require access to this process's environment.
+                found.append(proc.name)
+                continue
             env = (proc / 'environ').read_bytes().split(b'\0')
-            if (any(arg.startswith(prefix) for arg in args)
-                    or b'FREEHAND_HOME=' + profile in env
+            if (b'FREEHAND_HOME=' + profile in env
                     or any(arg.startswith(b'FREEHAND_SESSION=' + profile + b'/') for arg in env)):
                 found.append(proc.name)
-        except (FileNotFoundError, ProcessLookupError):
+        except (FileNotFoundError, ProcessLookupError, PermissionError):
+            # Runners and other unrelated same-user processes can hide their environment.
+            # A missing permission is not evidence that a process belongs to this installation.
             continue
-        except PermissionError:
-            # Same-user processes hidden by a security policy cannot safely be ruled out.
-            raise SystemExit(f'Cannot inspect process {proc.name}; close Hyperhand before maintenance.')
     return found
 
 
