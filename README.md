@@ -118,13 +118,25 @@ This checks the saved file against a separate rational recomputation. Use `hyper
 
 ## Uninstall
 
-From this checkout:
+Close **all Hyperhand instances** first, including sessions in other terminals, background web/ACP processes and local tools. From a normal terminal—not from inside Hyperhand—run this from the checkout as the user who installed it, without `sudo`:
 
 ```bash
 python3 install.py --uninstall
 ```
 
-Open a new tab. This removes the managed launchers, environment and any managed Bash hook. The profile, icon selection, recovery snapshots and any original Bash backup are kept in `~/.local/share/freehand-hyperneuralese.saved/`. Move an older `.saved` directory aside first. Other Bash edits, ordinary Freehand and any local engine evidence are left alone.
+If `~/.local/share/freehand-hyperneuralese.saved/` already exists, move it elsewhere before retrying; uninstall will not overwrite it. Uninstall also refuses an active installation, an installation it cannot validate as managed, a modified or missing `freehand-hyperneuralese` launcher, or a conflicting `hyperhand` command. Resolve the reported condition rather than forcing removal.
+
+On success, uninstall:
+
+- Removes the managed `hyperhand` and `freehand-hyperneuralese` launchers, **all Hyperhand-managed software environments including the retained fallback**, and the exact managed Bash hook. Other Bash edits are preserved.
+- Saves the following under `~/.local/share/freehand-hyperneuralese.saved/`, when present:
+  - `profile/`: sessions, settings, history, project trust, custom profile instructions and any workspaces stored there.
+  - `selected-icon`: your icon selection.
+  - `recovery/`: retained pre-upgrade profile/icon snapshots.
+  - `bashrc.before`: the original Bash backup made by the installer.
+- Leaves ordinary Freehand, its shared sign-in store, local engine evidence, the cloned repository and project files outside the installation alone. **Uninstall does not sign you out.**
+
+The saved directory contains private user data, **not a complete installation backup**. Software rollback is no longer available after uninstall, and reinstalling does not automatically restore the saved data. Keep the directory private and preserve anything you need before manually restoring files to a new installation. Open a new terminal tab after uninstall completes.
 
 ## What was measured
 

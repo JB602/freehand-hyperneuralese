@@ -247,9 +247,23 @@ python3 install.py</code></pre>
           <details>
             <summary>How do I uninstall it?</summary>
             <p>
-              From the cloned repository, run <code>python3 install.py --uninstall</code> and open a new
-              tab. Your profile and any Bash backup are kept in
-              <code>~/.local/share/freehand-hyperneuralese.saved/</code>.
+              Close all Hyperhand sessions, background web/ACP processes and local tools first. From a normal
+              terminal—not inside Hyperhand—run <code>python3 install.py --uninstall</code> from the cloned repository
+              as the installing user, without sudo. Move an existing
+              <code>~/.local/share/freehand-hyperneuralese.saved/</code> elsewhere first; it will not be overwritten.
+              Resolve any reported launcher changes or command conflicts before retrying.
+            </p>
+            <p>
+              On success, the managed launchers, all Hyperhand software environments (including the fallback) and the managed
+              Bash hook are removed. Your profile, icon selection, recovery snapshots and any original Bash backup
+              are kept in that saved directory. Ordinary Freehand, its shared sign-in store, local engine evidence,
+              the checkout and project files outside the installation are left alone; uninstall does not sign you out.
+            </p>
+            <p>
+              The saved data is private and is not a complete installation backup. Software rollback is unavailable
+              after uninstall, and reinstalling does not automatically restore the data. Open a new terminal tab
+              when removal completes. See the
+              <a href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese#uninstall">full uninstall instructions</a>.
             </p>
           </details>
         </div>
