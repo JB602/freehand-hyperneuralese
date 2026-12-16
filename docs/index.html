@@ -149,10 +149,10 @@
       <section class="wrap split" id="install">
         <div>
           <div class="eyebrow">Quick start</div>
-          <h2>One new command.</h2>
+          <h2>One word: hyperhand.</h2>
           <p>
             Run these commands in Bash on Linux with Git, Python 3.10+, venv and pip. No sudo. The
-            installer adds a Bash shortcut and a private Freehand 0.1.3 environment.
+            installer adds a standalone command and a private Freehand 0.1.3 environment. No shell alias required.
           </p>
           <a
             class="textlink"
@@ -174,14 +174,34 @@ python3 install.py</code></pre>
           </section>
           <section>
             <div>
-              <span>02 / Open a new Bash tab</span
+              <span>02 / Launch in a new terminal</span
               ><button class="copy">
                 <svg><use href="#copy" /></svg><span>Copy</span>
               </button>
             </div>
-            <pre><code>freehand hyperneuralese</code></pre>
+            <pre><code>hyperhand</code></pre>
           </section>
-          <small>First time using Freehand? Run <code>freehand login</code> before step 02.</small>
+          <small>
+            First time? Run <code>hyperhand login</code> once. If your shell can’t find the command,
+            use <code>~/.local/bin/hyperhand</code> or add <code>~/.local/bin</code> to your PATH.
+          </small>
+          <details id="upgrade">
+            <summary>Already installed? Upgrade in place</summary>
+            <p>From your original clone, run these commands instead of step 01:</p>
+            <section>
+              <div>
+                <span>Upgrade / Keep sessions and settings</span>
+                <button class="copy">
+                  <svg><use href="#copy" /></svg><span>Copy</span>
+                </button>
+              </div>
+              <pre><code>git pull --ff-only &amp;&amp; python3 install.py --upgrade</code></pre>
+            </section>
+            <small>
+              Open a new terminal and type <code>hyperhand</code>. The older
+              <code>freehand-hyperneuralese</code> executable still works.
+            </small>
+          </details>
         </div>
       </section>
       <section class="wrap split" id="faq">
@@ -203,8 +223,8 @@ python3 install.py</code></pre>
             <summary>Can I still use regular Freehand?</summary>
             <p>
               Yes. Run <code>freehand</code> as usual. Hyper keeps separate settings, history and project
-              trust, but shares your login, plan limits and workspace files. The installer refuses to
-              overwrite an existing Hyper installation.
+              trust, but shares your login, plan limits and workspace files. Start Hyper with
+              <code>hyperhand</code> alone. Ordinary Freehand can interpret a second word as a prompt.
             </p>
           </details>
           <details>
@@ -212,7 +232,7 @@ python3 install.py</code></pre>
             <p>
               No. The animation runs locally and stops when a chat starts. The website reimagines the
               terminal artwork in higher resolution. Preview the actual five grips without a login using
-              <code>freehand hyperneuralese dots --night</code>. Press 1–5 to switch and Q to quit.
+              <code>hyperhand dots --night</code>. Press 1–5 to switch and Q to quit.
             </p>
           </details>
           <details>

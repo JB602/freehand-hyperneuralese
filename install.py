@@ -1,16 +1,19 @@
-"""User-only Bash integration. No writes to standard Freehand or its store."""
+"""Install the hyperhand executable for this user. No writes to standard Freehand or its store."""
 import argparse
+import hashlib
 import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
 import venv
 
 SOURCE = Path(__file__).resolve().parent
 HOME = Path.home()
 ROOT = HOME / '.local/share/freehand-hyperneuralese'
 COMMAND = HOME / '.local/bin/freehand-hyperneuralese'
+SHORT = COMMAND.with_name('hyperhand')
 RC = HOME / '.bashrc'
 STAMP = ROOT / '.managed-v1'
 HOOK = b'\n# Freehand Hyper Neuralese (managed)\n[[ ! -r "$HOME/.local/share/freehand-hyperneuralese/konsole.bash" ]] || source "$HOME/.local/share/freehand-hyperneuralese/konsole.bash"\n'
@@ -29,9 +32,25 @@ def patch_bash(remove=False):
             rc.write(HOOK)
 
 
+def check_name():
+    other = shutil.which(SHORT.name)
+    if os.path.lexists(SHORT) or other:
+        raise SystemExit(f'Existing hyperhand found: {SHORT if os.path.lexists(SHORT) else other}. Nothing overwritten.')
+
+
+def finish():
+    if str(SHORT.parent) not in os.get_exec_path():
+        patch_bash()
+        print('Open a new Bash tab or add ~/.local/bin to your shell PATH.')
+    print('Run: hyperhand')
+    print('Direct launcher:', SHORT)
+    print('First sign-in: hyperhand login')
+
+
 def install():
     if os.path.lexists(COMMAND) or os.path.lexists(ROOT):
         raise SystemExit('Existing launcher or installation found. Nothing overwritten.')
+    check_name()
     ROOT.mkdir(parents=True)
     created = False
     try:
@@ -61,14 +80,51 @@ def install():
             out.write(launcher)
         COMMAND.chmod(0o700)
         STAMP.write_bytes(launcher)
+        SHORT.symlink_to(COMMAND.name)
     except BaseException:
         if created:
             COMMAND.unlink(missing_ok=True)
         shutil.rmtree(ROOT)
         raise
-    patch_bash()
-    print('Open a fresh Bash tab and run: freehand hyperneuralese')
-    print('Direct launcher:', COMMAND)
+    finish()
+
+
+def owned_link():
+    return SHORT.is_symlink() and os.readlink(SHORT) == COMMAND.name
+
+
+def replace_file(path, content):
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
+        tmp.write(content)
+        os.fchmod(tmp.fileno(), path.stat().st_mode & 0o700)
+    os.replace(tmp.name, path)
+
+
+def upgrade():
+    # Only migrate the launcher and its hints. Never recreate a venv or profile.
+    if (ROOT.is_symlink() or not STAMP.is_file() or COMMAND.is_symlink() or
+            not COMMAND.is_file() or COMMAND.read_bytes() != STAMP.read_bytes()):
+        raise SystemExit('Expected an unmodified installer-managed launcher. Nothing overwritten.')
+    if not owned_link():
+        check_name()
+    hook = ROOT / 'konsole.bash'
+    # The original Bash dispatcher is safe to replace only if still stock.
+    if not hook.is_symlink() and hook.is_file() and hashlib.sha256(hook.read_bytes()).hexdigest() == (
+            '9ee304949ee8a76776a1c7579bb95ca2433fd401c583ae7112147bc26757abb8'):
+        replace_file(hook, (SOURCE / 'resources/konsole.bash').read_bytes())
+    for path in (ROOT / 'launch.py', ROOT / 'icon_studies.py'):
+        if path.is_file() and not path.is_symlink():
+            old = path.read_bytes()
+            updated = old.replace(b'freehand hyperneuralese', b'hyperhand')
+            if updated != old:
+                replace_file(path, updated)
+    launcher = (SOURCE / 'resources/launcher').read_bytes()
+    if launcher != STAMP.read_bytes():
+        replace_file(COMMAND, launcher)
+        replace_file(STAMP, launcher)
+    if not owned_link():
+        SHORT.symlink_to(COMMAND.name)
+    finish()
 
 
 def uninstall():
@@ -80,6 +136,8 @@ def uninstall():
     if saved.exists():
         raise SystemExit(f'Move {saved} elsewhere before uninstalling.')
     patch_bash(remove=True)
+    if owned_link():
+        SHORT.unlink()
     COMMAND.unlink(missing_ok=True)
     saved.mkdir()
     for name in ('profile', 'bashrc.before', 'selected-icon'):
@@ -91,9 +149,16 @@ def uninstall():
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--uninstall', action='store_true')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--uninstall', action='store_true')
+    mode.add_argument('--upgrade', action='store_true', help='Add hyperhand to an existing managed install')
     args = parser.parse_args()
     if sys.version_info < (3, 10) or not sys.platform.startswith('linux') or os.geteuid() == 0:
         parser.error('Use Linux and Python 3.10+ as a normal user, without sudo.')
     os.umask(0o077)
-    uninstall() if args.uninstall else install()
+    if args.uninstall:
+        uninstall()
+    elif args.upgrade:
+        upgrade()
+    else:
+        install()

@@ -204,7 +204,7 @@ def main():
     from rich.align import Align
     from rich import box
     from freehand import style
-    parser = argparse.ArgumentParser(prog='freehand hyperneuralese icons', description='Preview only unless you use --set or --reset.')
+    parser = argparse.ArgumentParser(prog='hyperhand icons', description='Preview only unless you use --set or --reset.')
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument('number', nargs='?', type=int, choices=range(1,11), metavar='NUMBER')
     modes.add_argument('--set', type=int, choices=range(1,11), metavar='NUMBER')
@@ -253,8 +253,8 @@ def main():
         cards.append(Panel(content, title=Text(title,style=f'bold {color}'), subtitle=note, box=box.ROUNDED, border_style='#687b94', padding=(0,0)))
     for k in range(0,len(cards),count):table.add_row(*cards[k:k+count])
     console.print(table)
-    console.print('Preview: freehand hyperneuralese icons 3\nChoose:  freehand hyperneuralese icons --set 3')
-    console.print('Original: freehand hyperneuralese icons --reset')
+    console.print('Preview: hyperhand icons 3\nChoose:  hyperhand icons --set 3')
+    console.print('Original: hyperhand icons --reset')
 
 
 if __name__=='__main__':

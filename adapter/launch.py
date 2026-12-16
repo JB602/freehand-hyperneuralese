@@ -14,7 +14,7 @@ Chat normally. Compact v1.1 defaults are on. Clear grouped CSV/JSON tasks get th
 /hntable TASK               request verified grouped sums explicitly
 /hnfix PACKAGE [TASK]       review a Python unittest failure brief before sending
 /status   /usage   /resume  standard Freehand controls
-From Konsole: freehand hyperneuralese hn --help  (offline tools)
+Terminal: hyperhand hn --help  (offline tools)
 Separate sessions, settings and history. Uses your existing Freehand sign-in.'''
 
 

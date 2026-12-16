@@ -492,6 +492,13 @@ small {
 .steps {
   min-width: 0;
 }
+.steps details {
+  margin-top: 18px;
+  overflow-wrap: anywhere;
+}
+.steps details p {
+  margin-bottom: 14px;
+}
 .steps section {
   border-radius: 12px;
   background: #10101c;

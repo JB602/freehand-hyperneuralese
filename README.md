@@ -2,7 +2,7 @@
 
 <img align="right" src="assets/night.gif" width="212" alt="Night 01: a jointed dot-art hand holds a rotating turquoise globe with a violet orbit and gold satellite">
 
-**`freehand hyperneuralese`** opens Freehand with a rotating dot-art globe, compact startup instructions and local tools for tables and Python repairs. **`freehand`** still opens ordinary Freehand.
+**`hyperhand`** opens Freehand with a rotating dot-art globe, compact startup instructions and local tools for tables and Python repairs. Your existing **`freehand`** command still opens ordinary Freehand.
 
 [Interactive website](https://theabsoluteinterface.github.io/freehand-hyperneuralese/) · [Install](#install) · [Commands](#commands) · [Uninstall](#uninstall) · [♥ Sponsor the project](https://github.com/sponsors/TheAbsoluteInterface)
 
@@ -20,18 +20,30 @@ cd freehand-hyperneuralese
 python3 install.py
 ```
 
-**Open a new Bash tab** in Konsole. Already signed in to Freehand? Just run:
+**Launch Hyper Neuralese with one word** from any project directory:
 
 ```bash
-freehand hyperneuralese
+hyperhand
 ```
 
-New to Freehand? Run `freehand login` first. If there's no `freehand` executable on your PATH, the Bash shortcut falls back to the bundled environment. Login, provider fees and subscription limits are shared. This is an independent add-on, not an official Microsoft release.
+First time using Freehand? Run `hyperhand login` once. It runs the bundled Freehand sign-in, shared with ordinary Freehand. Provider fees and subscription limits apply. This is an independent add-on, not an official Microsoft release.
+
+**Command not found?** Open a new Bash tab or use `~/.local/bin/hyperhand` immediately. For other shells, add `~/.local/bin` to your `PATH`. This is an executable, not an alias. Use the single word above: a second word after `freehand` can be sent to the model as your first prompt.
+
+### Upgrade an existing install
+
+From your original checkout, run:
+
+```bash
+git pull --ff-only && python3 install.py --upgrade
+```
+
+Open a new terminal and run `hyperhand`. The upgrade keeps your profile, sessions, icon and environment. The previous `freehand-hyperneuralese` executable still works. If the short name is already taken, the installer stops rather than overwriting it.
 
 **Try the animation without signing in:**
 
 ```bash
-freehand hyperneuralese dots --night
+hyperhand dots --night
 ```
 
 Press **1–5** to compare grips, **Space** to pause, **+ / −** to change speed, **R** to reverse or **Q** to exit. Previewing does not change your preset. The welcome screen uses **Night 01** and stops spinning when a conversation starts. For best results use a UTF-8 font with Braille glyphs and a window at least 80 × 26 cells.
@@ -53,27 +65,27 @@ Chat normally. The [compact instruction](resources/AGENTS.md) loads automaticall
 **Prefer no model call?** Run the computation directly in Bash:
 
 ```bash
-freehand hyperneuralese hn group sales.csv store totals.csv \
+hyperhand hn group sales.csv store totals.csv \
   --sum 'total=price*quantity' --round 2 half-even --verify
 ```
 
-This checks the saved file against a separate rational recomputation. Use `freehand hyperneuralese hn --help` for the full local toolkit: schema inspection, strict joins, change-aware scans, targeted edits, failure summaries, stored evidence, reusable checks and token counters. [Engine reference](https://github.com/TheAbsoluteInterface/hyper-neuralese/blob/757906d/V2.md) — prefix shell examples that start with `hn` with `freehand hyperneuralese `.
+This checks the saved file against a separate rational recomputation. Use `hyperhand hn --help` for the full local toolkit: schema inspection, strict joins, change-aware scans, targeted edits, failure summaries, stored evidence, reusable checks and token counters. [Engine reference](https://github.com/TheAbsoluteInterface/hyper-neuralese/blob/757906d/V2.md) — prefix shell examples that start with `hn` with `hyperhand `.
 
 | In Bash | Effect |
 |---|---|
-| `freehand hyperneuralese -c` | Continue your most recent Hyper session for this directory. |
-| `freehand hyperneuralese icons` | Browse static designs. |
-| `freehand hyperneuralese icons --set 2` | Choose a non-animated startup icon. |
-| `freehand hyperneuralese icons --reset` | Restore the animated Night 01 preset. |
+| `hyperhand -c` | Continue your most recent Hyper session for this directory. |
+| `hyperhand icons` | Browse static designs. |
+| `hyperhand icons --set 2` | Choose a non-animated startup icon. |
+| `hyperhand icons --reset` | Restore the animated Night 01 preset. |
 
 ## How it fits into your system
 
-- [Installer](install.py): creates `~/.local/share/freehand-hyperneuralese/` with a private virtual environment pinned to [Freehand 0.1.3](https://pypi.org/project/freehand-ai/0.1.3/), plus `~/.local/bin/freehand-hyperneuralese`. Requires internet to install. No system Python packages or original Freehand files are replaced.
-- [Bash hook](resources/konsole.bash): the installer backs up an existing `.bashrc` and appends a marked source line. It applies to Bash, not only Konsole. Other shells, existing `freehand` aliases/functions or scripts can use `~/.local/bin/freehand-hyperneuralese` directly. The installer refuses to overwrite an existing installation or launcher.
-- [Adapter](adapter/launch.py): patches only the child process. The `profile/` directory holds separate history, settings and project trust. Freehand's own sign-in store (`$FREEHAND_HOME` or `~/.freehand`) handles normal credential refresh. No credentials are bundled. Manage sign-in with plain Freehand.
-- **Trusted projects only:** tests run with your user permissions, not in a sandbox. `/hnfix` requires confirmation to run and again to share. Check the preview for private material. The local engine can save evidence under `~/.hn-evidence`; `freehand hyperneuralese hn clear` clears the current workspace and scope.
+- [Installer](install.py): creates `~/.local/share/freehand-hyperneuralese/` with a private virtual environment pinned to [Freehand 0.1.3](https://pypi.org/project/freehand-ai/0.1.3/). `~/.local/bin/hyperhand` links to `~/.local/bin/freehand-hyperneuralese`. Requires internet to install. No system Python packages or original Freehand files are replaced.
+- [Bash PATH setup](resources/konsole.bash): if `~/.local/bin` isn't on `PATH`, the installer backs up an existing `.bashrc` and adds a marked source line. This only adds the directory to `PATH`; it never wraps `freehand`. Scripts and other shells can use the executable directly.
+- [Adapter](adapter/launch.py): patches only the child process. The `profile/` directory holds separate history, settings and project trust. Freehand's own sign-in store (`$FREEHAND_HOME` or `~/.freehand`) handles normal credential refresh. No credentials are bundled. Use `hyperhand login` or `hyperhand logout` to manage the shared account.
+- **Trusted projects only:** tests run with your user permissions, not in a sandbox. `/hnfix` requires confirmation to run and again to share. Check the preview for private material. The local engine can save evidence under `~/.hn-evidence`; `hyperhand hn clear` clears the current workspace and scope.
 
-**Installing with an AI assistant?** Ask it to inspect `install.py`, check prerequisites, ask before changing Bash startup, run the three install commands, then verify `~/.local/bin/freehand-hyperneuralese --hn-help`. No login, keys or model call needed to check installation. Do not force an overwrite.
+**Installing with an AI assistant?** Ask it to inspect `install.py`, check prerequisites, ask before changing Bash startup, run the three install commands, then verify `~/.local/bin/hyperhand --hn-help`. No login, keys or model call needed to check installation. Do not force an overwrite.
 
 ## Uninstall
 
@@ -83,7 +95,7 @@ From this checkout:
 python3 install.py --uninstall
 ```
 
-Open a new tab. This removes the managed hook, launcher and environment. The profile, icon selection and any original Bash backup are kept in `~/.local/share/freehand-hyperneuralese.saved/`. Move an older `.saved` directory aside first. Other Bash edits, ordinary Freehand and any local engine evidence are left alone.
+Open a new tab. This removes the managed launchers, environment and any managed Bash hook. The profile, icon selection and any original Bash backup are kept in `~/.local/share/freehand-hyperneuralese.saved/`. Move an older `.saved` directory aside first. Other Bash edits, ordinary Freehand and any local engine evidence are left alone.
 
 ## What was measured
 
@@ -99,6 +111,6 @@ The repair workflow used **18.1% more output tokens** and took **8.5% longer**. 
 
 ## Development
 
-Run `bash tests/install.sh` as a normal user. It installs dependencies in a temporary home, checks Bash dispatch and restoration, exercises a table calculation and a repair fixture, and runs the offline test suite. It needs no account. Regenerate the preview with `python3 assets/render.py` (optional Pillow dependency).
+Run `bash tests/install.sh` as a normal user. It installs dependencies in a temporary home, checks standalone launching, upgrades and Bash restoration, exercises a table calculation and a repair fixture, and runs the offline test suite. It needs no account. Regenerate the preview with `python3 assets/render.py` (optional Pillow dependency).
 
 The `hn/` engine, benchmark fixtures and engine tests come from [Hyper Neuralese 757906d](https://github.com/TheAbsoluteInterface/hyper-neuralese/commit/757906d). [MIT license](LICENSE). Freehand is installed separately from PyPI and retains its own license.
