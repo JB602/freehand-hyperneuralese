@@ -116,3 +116,27 @@ installer. A later successful upgrade prunes retired managed releases and keeps
 one fallback and one pre-upgrade snapshot. Rollback swaps software pointers only
 and requires an explicit acknowledgement of persistence risk. Snapshot restoration
 is deliberately manual so newer work is never silently overwritten.
+
+
+## Local website review (no publishing or installation)
+
+The website is static content in `docs/`. Preview only that directory on the local
+loopback interface, from this checkout:
+
+```bash
+python3 -m http.server 8765 --bind 127.0.0.1 --directory docs
+```
+
+Open `http://127.0.0.1:8765/` in your browser. Stop the server with Ctrl+C. This
+requires no frontend build, Pages deployment, provider credentials or Hyperhand
+installation changes. Do not serve the whole checkout or bind a review server to
+all network interfaces.
+
+Review desktop and narrow/mobile widths, with the upgrade and FAQ panels both
+closed and expanded. Check that there is no horizontal page overflow, that all
+copy buttons contain the intended commands, and that navigation, grip selection
+and animation pause/resume still work. Review the benchmark qualifications,
+installation side effects, trusted-test/privacy warnings and recovery/uninstall
+limits against the README. Added copy can increase section height; it must not
+change the site's styling or hide existing controls. Keep screenshots and temporary
+browser profiles outside tracked source files (for example, under `.test-output/`).
