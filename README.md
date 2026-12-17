@@ -142,13 +142,22 @@ The saved directory contains private user data, **not a complete installation ba
 
 These are separate results from [Hyper Neuralese](https://github.com/TheAbsoluteInterface/hyper-neuralese/tree/757906d), **not** fresh measurements of this wrapper or subsequent Freehand runtime upgrades. Percentages don't stack or predict plan usage.
 
-| Experiment | Compared with | Total tokens | Change |
-|---|---|---:|---:|
-| [Compact instructions, 4 pairs](https://github.com/TheAbsoluteInterface/hyper-neuralese/blob/757906d/bench/README.md) | Plain Freehand | 94,695 → 42,465 | −55.2% |
-| [Table verification, 4 pairs](https://github.com/TheAbsoluteInterface/hyper-neuralese/blob/757906d/bench/v2/README.md) | v1.1 command | 17,046 → 10,803 | −36.6% |
-| [Python repairs, 6 pairs](https://github.com/TheAbsoluteInterface/hyper-neuralese/blob/757906d/bench/v2/repairs.md) | v1.1 command | 41,498 → 30,248 | −27.1% |
+It was used the same installed Freehand 0.1.5 runtime and dependencies,`gpt-6.3-astra`, high effort, identical original task prompts and indentical project files. Each used a fresh profile and separate workspace.
 
-The repair workflow used **18.1% more output tokens** and took **8.5% longer**. Cache and pricing differences can reverse the cost benefit. Replay the included counters with `python3 -m bench.v2.score`.
+| Metric | Plain Freehand | Hyperhand | Observed reduction |
+|---|---:|---:|---:|
+| Total tokens | 27,476 | 20,031 | 27.1% |
+| Tokens excluding cached input | 10,118 | 8,819 | 12.8% |
+| Input tokens | 25,700 | 18,265 | 28.9% |
+| Output tokens | 1,776 | 1,766 | 0.6% |
+| Model calls | 7 | 5 | 28.6% |
+| Tool calls | 9 | 4 | 55.6% |
+| Task elapsed seconds | 51.330 | 47.327 | 7.8% |
+
+#### Interpretation and limits
+
+This is one paired observation, run in order, Freehand then Hyperhand. It is not a reproduction of the historical benchmark or evidence of typical savings.
+Backend cache state and service timing were not controlled. 
 
 ## Development
 
